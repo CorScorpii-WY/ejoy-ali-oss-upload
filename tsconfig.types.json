@@ -1,0 +1,13 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "declaration": true,
+        "declarationDir": "./dist",
+        "typeRoots": [
+            "./src/types",
+            "./node_modules/@types"
+        ],
+        "emitDeclarationOnly": true,
+        "rootDir": "./src"
+    }
+}
