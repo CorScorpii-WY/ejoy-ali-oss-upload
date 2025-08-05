@@ -1,1 +1,1 @@
-{"root":["./src/index.ts","./src/types/index.ts","./src/utils/crypto.ts"],"version":"5.9.2"}
+{"root":["./src/index.ts","./src/errors/validationerror.ts","./src/types/index.ts","./src/utils/crypto.ts","./src/utils/validators.ts"],"version":"5.9.2"}

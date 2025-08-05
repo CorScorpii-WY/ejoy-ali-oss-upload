@@ -104,7 +104,7 @@ const stsResponse: UploadStsResponse = {
 
 // 处理上传结果
 async function handleUpload(file: File): Promise<string | null> {
-  const result: UploadResult = await uploadImageToOSS(file, stsResponse);
+  const result: UploadResult = await uploadImageToOSS(file, stsResponse, prefix);
   
   if (result.success && result.url) {
     return result.url;
@@ -153,14 +153,14 @@ npm run build
 
 ## 许可证信息
 
-本项目采用ISC许可证。详情请参阅[LICENSE](LICENSE)文件。
+本项目采用ISC许可证。
 
 ## 联系方式
 
 如有任何问题或建议，请通过以下方式联系我们：
 
-- 项目Issues: [https://github.com/your-username/ejoy-ali-oss-upload/issues](https://github.com/your-username/ejoy-ali-oss-upload/issues)
-- 电子邮件: your-email@example.com
+- 项目Issues: [https://github.com/CorScorpii-WY/ejoy-ali-oss-upload/issues](https://github.com/CorScorpii-WY/ejoy-ali-oss-upload/issues)
+- 电子邮件: wuyu.scorpii@gmail.com
 
 ---
 

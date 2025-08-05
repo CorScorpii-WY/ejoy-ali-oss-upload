@@ -1,3 +1,6 @@
+// 导出自定义错误类
+export { ValidationError, FileValidationError, StsValidationError } from '../errors/ValidationError';
+
 // STS响应接口
 export interface UploadStsResponse {
   ossEndpoint: string;

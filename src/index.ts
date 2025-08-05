@@ -2,6 +2,11 @@ import { getSHA1Hasher } from './utils/crypto';
 import { createHMAC } from 'hash-wasm';
 import ky from 'ky';
 import { UploadStsResponse, FileValidationResult, UploadResult, OSSPolicy, OSSSignatureResult } from './types';
+import { validateFile, validateStsResponse, validateOssPrefix } from './utils/validators';
+import { ValidationError, FileValidationError, StsValidationError } from './errors/ValidationError';
+
+// 导出错误类，方便用户捕获特定类型的错误
+export { ValidationError, FileValidationError, StsValidationError };
 
 // 支持的图片格式
 const SUPPORTED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -132,9 +137,14 @@ function validateImageFile(file: File): FileValidationResult {
 /**
  * 上传图片到OSS (使用PostObject方式)
  */
-export default async function uploadImageToOSS(file: File, stsResponse: UploadStsResponse, ossPrefix: string = ''): Promise<UploadResult> {
+export async function uploadImageToOSS(file: File, stsResponse: UploadStsResponse, ossPrefix: string): Promise<UploadResult> {
   try {
-    // 1. 验证文件
+    // 强类型参数验证
+    validateFile(file);
+    validateStsResponse(stsResponse);
+    validateOssPrefix(ossPrefix);
+    
+    // 业务逻辑验证
     const validation = validateImageFile(file);
     if (!validation.valid) {
       return {
@@ -187,7 +197,13 @@ export default async function uploadImageToOSS(file: File, stsResponse: UploadSt
     // 处理不同类型的错误
     let errorMessage = 'upload failed, please try again';
 
-    if (error instanceof Error) {
+    if (error instanceof ValidationError) {
+      // 参数验证错误，直接返回验证错误信息
+      return {
+        success: false,
+        error: error.message
+      };
+    } else if (error instanceof Error) {
       // 网络错误或其他已知错误
       if (error.message.includes('timeout') || error.message.includes('network')) {
         errorMessage = 'network connection failed, please check your network and try again';
@@ -208,3 +224,6 @@ export default async function uploadImageToOSS(file: File, stsResponse: UploadSt
     };
   }
 }
+
+// 为了向后兼容，提供默认导出
+export default uploadImageToOSS;

@@ -1,3 +1,4 @@
+export { ValidationError, FileValidationError, StsValidationError } from '../errors/ValidationError';
 export interface UploadStsResponse {
     ossEndpoint: string;
     bucketName: string;

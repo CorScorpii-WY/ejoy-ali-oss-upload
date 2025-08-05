@@ -732,6 +732,77 @@ const ky = createInstance();
 var distribution_default = ky;
 
 //#endregion
+//#region src/errors/ValidationError.ts
+/**
+* 基础验证错误类
+*/
+var ValidationError = class ValidationError extends Error {
+	constructor(message) {
+		super(message);
+		this.name = "ValidationError";
+		Object.setPrototypeOf(this, ValidationError.prototype);
+	}
+};
+/**
+* 文件验证错误类
+*/
+var FileValidationError = class FileValidationError extends ValidationError {
+	constructor(message) {
+		super(message);
+		this.name = "FileValidationError";
+		Object.setPrototypeOf(this, FileValidationError.prototype);
+	}
+};
+/**
+* STS验证错误类
+*/
+var StsValidationError = class StsValidationError extends ValidationError {
+	constructor(message) {
+		super(message);
+		this.name = "StsValidationError";
+		Object.setPrototypeOf(this, StsValidationError.prototype);
+	}
+};
+
+//#endregion
+//#region src/utils/validators.ts
+/**
+* 验证文件参数
+* @param file 要验证的文件对象
+* @throws {FileValidationError} 当文件参数无效时抛出
+*/
+function validateFile(file) {
+	if (file === null || file === void 0) throw new FileValidationError("文件参数不能为空");
+	if (!(file instanceof File)) throw new FileValidationError("参数必须是File类型");
+}
+/**
+* 验证STS响应对象
+* @param stsResponse 要验证的STS响应对象
+* @throws {StsValidationError} 当STS响应对象无效时抛出
+*/
+function validateStsResponse(stsResponse) {
+	if (!stsResponse || typeof stsResponse !== "object") throw new StsValidationError("STS响应参数必须是一个对象");
+	const requiredFields = [
+		"ossEndpoint",
+		"bucketName",
+		"accessKeyId",
+		"accessKeySecret",
+		"securityToken",
+		"expiration",
+		"path"
+	];
+	for (const field of requiredFields) if (typeof stsResponse[field] !== "string" || !stsResponse[field]) throw new StsValidationError(`STS响应参数中的 ${field} 必须是非空字符串`);
+}
+/**
+* 验证OSS前缀参数
+* @param ossPrefix 要验证的OSS前缀
+* @throws {ValidationError} 当OSS前缀参数无效时抛出
+*/
+function validateOssPrefix(ossPrefix) {
+	if (ossPrefix !== void 0 && typeof ossPrefix !== "string") throw new ValidationError("OSS前缀参数必须是字符串类型");
+}
+
+//#endregion
 //#region src/index.ts
 const SUPPORTED_IMAGE_TYPES = [
 	"image/jpeg",
@@ -841,6 +912,9 @@ function validateImageFile(file) {
 */
 async function uploadImageToOSS(file, stsResponse, ossPrefix = "") {
 	try {
+		validateFile(file);
+		validateStsResponse(stsResponse);
+		validateOssPrefix(ossPrefix);
 		const validation = validateImageFile(file);
 		if (!validation.valid) return {
 			success: false,
@@ -874,7 +948,11 @@ async function uploadImageToOSS(file, stsResponse, ossPrefix = "") {
 	} catch (error) {
 		console.error("photo upload error:", error);
 		let errorMessage = "upload failed, please try again";
-		if (error instanceof Error) if (error.message.includes("timeout") || error.message.includes("network")) errorMessage = "network connection failed, please check your network and try again";
+		if (error instanceof ValidationError) return {
+			success: false,
+			error: error.message
+		};
+		else if (error instanceof Error) if (error.message.includes("timeout") || error.message.includes("network")) errorMessage = "network connection failed, please check your network and try again";
 		else if (error.message.includes("FileAlreadyExists")) errorMessage = "file already exists, please rename the file and try again";
 		else if (error.message.includes("EntityTooLarge")) errorMessage = "file size exceeds the maximum limit";
 		else if (error.message.includes("InvalidArgument")) errorMessage = "invalid file format or parameters";
@@ -885,6 +963,7 @@ async function uploadImageToOSS(file, stsResponse, ossPrefix = "") {
 		};
 	}
 }
+var src_default = uploadImageToOSS;
 
 //#endregion
-export { uploadImageToOSS as default };
+export { FileValidationError, StsValidationError, ValidationError, src_default as default, uploadImageToOSS };
